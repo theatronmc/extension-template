@@ -1,16 +1,55 @@
 # Theatron extension template
 
-This repository is the home of the Kotlin starter for independently developed Theatron extensions, including integrations with other Minecraft plugins.
+Two independent Kotlin examples. `basic` registers a join event with a typed player output and
+a greeting action with an editable text input. `luckperms` registers a condition and an
+action that call the LuckPerms API.
 
-> **Availability:** This repository currently contains a README only. The starter project and SDK are not available here yet, and this is not yet a usable GitHub template.
+## Build your extensions
 
-## Extension structure
+Use JDK 21 to run Gradle. The wrapper downloads Theatron SDK 0.4.4 and its Gradle plugin
+from the public Maven repository. Choose the exact Paper target your server runs.
 
-The starter will include a Kotlin project using the Theatron extension SDK, a manifest, examples of event, action, and value nodes, and a Paper plugin integration example. Tests and a build workflow will show how to package a compatible extension.
+```sh
+./gradlew build -Ptheatron.target=paper-1.21.4
+```
 
-Extensions will run in the Paper plugin environment and communicate with the panel through the core's versioned contracts. A third-party extension should not need to deploy custom code in the engine or panel. Operators will be able to install their own extensions without publishing them to an official registry.
+Each module writes a thin JAR, a release envelope and a catalog entry under `build/libs/`.
+The target appears in each file name. The envelope records the target, manifest and artifact
+digests, publisher namespace and source revision.
 
-## Where it fits
+## Install on a server
 
-- [Theatron core](https://github.com/theatronmc/theatron) provides the extension protocol, SDK, and Paper runtime.
-- [Extension registry](https://github.com/theatronmc/extension-registry) indexes community extension metadata.
+Copy a JAR for the server's target to `plugins/Theatron/extensions/local/`, then run
+`/theatron extensions reload`. Use `/theatron extensions <id>` to inspect its state.
+The LuckPerms example requires LuckPerms in range `5.4..<6`.
+
+Local jars are unsigned and unsandboxed. They run with the rights of any Paper plugin.
+Install only builds from sources you trust.
+
+## Rename the example
+
+| Piece | Where to change it |
+| --- | --- |
+| Publisher namespace | `namespace` in the root build file and the prefix of every extension and entry ID |
+| Kotlin package | Source files and package directories, plus the `blueprint` class name in each module |
+| Artifact names | `artifactName` in each module's build file |
+| Modules | Module directories and `include(...)` in `settings.gradle.kts` |
+
+The server reserves the `theatron:` namespace for first-party extensions. Pick your own namespace.
+
+## Build and verify all targets
+
+```sh
+./gradlew -q printTheatronTargets | while IFS= read -r target; do
+  ./gradlew build "-Ptheatron.target=$target" || exit
+done
+./gradlew checkTheatronCompatibility -PtheatronAbi=6
+```
+
+The last command must fail with an ABI mismatch. A release job can build the same targets,
+then attach each JAR, its `.release.json` envelope and a SHA-256 checksum. The publishing host
+is selected separately.
+
+- [Compatibility](docs/compatibility.md)
+- [Lifecycle and threading](docs/lifecycle-and-threading.md)
+- [Providers and licensing](docs/providers-and-licensing.md)
