@@ -4,6 +4,17 @@ Two independent Kotlin examples. `basic` registers a join event with a typed pla
 a greeting action with an editable text input. `luckperms` registers a condition and an
 action that call the LuckPerms API.
 
+## Create your first extension with an AI assistant
+
+Download and extract this template, or clone it. Open the folder containing `gradlew`
+in your coding assistant. Describe what you want in your own language. For example:
+
+> When a player joins my server, I want them to see “Welcome back, {player}!”.
+> Help me build it and walk me through trying it in game.
+
+If you know your Paper version, include it. If you don't, the assistant can help you
+find it. The project includes [instructions for coding assistants](AGENTS.md).
+
 ## Build your extensions
 
 Use JDK 21 to run Gradle. The wrapper downloads Theatron SDK 0.4.4 and its Gradle plugin
